@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EduAPI — Dokumentasi REST API</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0c10;
+    --surface: #111318;
+    --surface2: #181c24;
+    --border: #1e2330;
+    --accent: #00e5a0;
+    --accent2: #3b82f6;
+    --accent3: #f59e0b;
+    --accent4: #ef4444;
+    --accent5: #8b5cf6;
+    --text: #e8ecf0;
+    --muted: #6b7280;
+    --muted2: #9ca3af;
+    --get: #00e5a0;
+    --post: #3b82f6;
+    --put: #f59e0b;
+    --delete: #ef4444;
+    --code-bg: #0d1117;
+  }
+  * { margin:0; padding:0; box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* SIDEBAR */
+  .layout { display:flex; min-height:100vh; }
+  .sidebar {
+    width: 280px;
+    min-width: 280px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    overflow-y: auto;
+    padding-bottom: 40px;
+    scrollbar-width: thin;
+    scrollbar-color: var(--border) transparent;
+  }
+  .sidebar-logo {
+    padding: 24px 24px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+  .logo-mark {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 22px;
+    color: var(--accent);
+    letter-spacing: -0.5px;
+  }
+  .logo-mark span { color: var(--text); }
+  .logo-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .sidebar-section { padding: 8px 0; }
+  .sidebar-label {
+    padding: 12px 24px 6px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 24px;
+    color: var(--muted2);
+    text-decoration: none;
+    font-size: 13.5px;
+    font-weight: 500;
+    transition: all 0.15s;
+    border-left: 2px solid transparent;
+  }
+  .sidebar a:hover { color: var(--text); background: rgba(255,255,255,0.03); }
+  .sidebar a.active { color: var(--accent); border-left-color: var(--accent); background: rgba(0,229,160,0.05); }
+  .method-dot {
+    width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0;
+  }
+  .dot-get { background: var(--get); }
+  .dot-post { background: var(--post); }
+  .dot-put { background: var(--put); }
+  .dot-delete { background: var(--delete); }
+  .dot-info { background: var(--accent5); }
+
+  /* MAIN */
+  .main { flex: 1; min-width: 0; }
+  .hero {
+    background: linear-gradient(135deg, #0d1117 0%, #0a0c10 50%, #0d1117 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 80px 64px 64px;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: -120px; right: -80px;
+    width: 500px; height: 500px;
+    background: radial-gradient(circle, rgba(0,229,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero::after {
+    content: '';
+    position: absolute;
+    bottom: -80px; left: 200px;
+    width: 400px; height: 400px;
+    background: radial-gradient(circle, rgba(59,130,246,0.05) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .hero-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: rgba(0,229,160,0.1);
+    border: 1px solid rgba(0,229,160,0.25);
+    color: var(--accent);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 48px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -1.5px;
+    margin-bottom: 16px;
+  }
+  .hero h1 .accent { color: var(--accent); }
+  .hero p {
+    font-size: 17px;
+    color: var(--muted2);
+    max-width: 580px;
+    line-height: 1.7;
+    margin-bottom: 32px;
+  }
+  .base-url-box {
+    display: inline-flex;
+    align-items: center;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    overflow: hidden;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .base-url-label {
+    padding: 12px 16px;
+    background: rgba(0,229,160,0.1);
+    color: var(--accent);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    border-right: 1px solid var(--border);
+  }
+  .base-url-text {
+    padding: 12px 20px;
+    color: var(--text);
+    font-size: 14px;
+  }
+
+  /* CONTENT */
+  .content { padding: 0 64px 80px; max-width: 1100px; }
+  .section { padding-top: 72px; }
+  .section-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 8px;
+  }
+  .section-icon {
+    width: 42px; height: 42px;
+    border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+  .icon-students { background: rgba(0,229,160,0.1); }
+  .icon-courses { background: rgba(59,130,246,0.1); }
+  .icon-enrollments { background: rgba(245,158,11,0.1); }
+  .icon-overview { background: rgba(139,92,246,0.1); }
+  h2 {
+    font-family: 'Syne', sans-serif;
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+  }
+  .section-desc {
+    color: var(--muted2);
+    font-size: 14.5px;
+    margin-bottom: 32px;
+    padding-left: 56px;
+    line-height: 1.7;
+  }
+
+  /* OVERVIEW CARDS */
+  .overview-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 40px;
+  }
+  .overview-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    position: relative;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .overview-card:hover { border-color: rgba(255,255,255,0.12); }
+  .overview-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 2px;
+  }
+  .card-students::before { background: var(--get); }
+  .card-courses::before { background: var(--post); }
+  .card-enrollments::before { background: var(--put); }
+  .overview-card-icon { font-size: 28px; margin-bottom: 12px; }
+  .overview-card h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 17px;
+    font-weight: 700;
+    margin-bottom: 6px;
+  }
+  .overview-card p { font-size: 13px; color: var(--muted2); line-height: 1.5; }
+  .overview-card-meta {
+    margin-top: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* TABLE SCHEMA */
+  .schema-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+    margin-bottom: 12px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .schema-table thead tr { background: var(--surface2); }
+  .schema-table th {
+    padding: 11px 16px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    border-bottom: 1px solid var(--border);
+  }
+  .schema-table td {
+    padding: 11px 16px;
+    border-bottom: 1px solid rgba(30,35,48,0.7);
+    vertical-align: top;
+  }
+  .schema-table tr:last-child td { border-bottom: none; }
+  .schema-table tr:hover td { background: rgba(255,255,255,0.015); }
+  .col-name { font-family: 'JetBrains Mono', monospace; color: var(--accent); font-size: 13px; }
+  .col-type { font-family: 'JetBrains Mono', monospace; color: var(--accent2); font-size: 12px; }
+  .col-pk {
+    display: inline-block;
+    padding: 1px 6px;
+    background: rgba(245,158,11,0.15);
+    color: var(--accent3);
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .col-fk {
+    display: inline-block;
+    padding: 1px 6px;
+    background: rgba(59,130,246,0.15);
+    color: var(--accent2);
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .col-desc { color: var(--muted2); font-size: 13px; }
+
+  /* ENDPOINTS */
+  .endpoints-list { display: flex; flex-direction: column; gap: 20px; }
+  .endpoint-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: border-color 0.2s;
+  }
+  .endpoint-card:hover { border-color: rgba(255,255,255,0.1); }
+  .endpoint-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 18px 22px;
+    cursor: pointer;
+    user-select: none;
+  }
+  .method-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 64px;
+    padding: 5px 10px;
+    border-radius: 6px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+  }
+  .badge-get { background: rgba(0,229,160,0.12); color: var(--get); border: 1px solid rgba(0,229,160,0.25); }
+  .badge-post { background: rgba(59,130,246,0.12); color: var(--post); border: 1px solid rgba(59,130,246,0.25); }
+  .badge-put { background: rgba(245,158,11,0.12); color: var(--put); border: 1px solid rgba(245,158,11,0.25); }
+  .badge-delete { background: rgba(239,68,68,0.12); color: var(--delete); border: 1px solid rgba(239,68,68,0.25); }
+  .endpoint-path {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--text);
+    flex: 1;
+  }
+  .endpoint-path .param { color: var(--accent3); }
+  .endpoint-title {
+    font-size: 13px;
+    color: var(--muted2);
+    margin-left: auto;
+    padding-right: 8px;
+  }
+  .chevron { color: var(--muted); font-size: 12px; transition: transform 0.2s; }
+  .endpoint-card.open .chevron { transform: rotate(90deg); }
+  .endpoint-body {
+    display: none;
+    border-top: 1px solid var(--border);
+  }
+  .endpoint-card.open .endpoint-body { display: block; }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    padding: 0 22px;
+    gap: 4px;
+    background: rgba(0,0,0,0.15);
+  }
+  .tab {
+    padding: 12px 16px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--muted);
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+    transition: all 0.15s;
+    letter-spacing: 0.2px;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active { color: var(--accent); border-bottom-color: var(--accent); }
+  .tab-content { display: none; padding: 22px; }
+  .tab-content.active { display: block; }
+
+  /* CODE BLOCK */
+  .code-block {
+    background: var(--code-bg);
+    border: 1px solid rgba(255,255,255,0.06);
+    border-radius: 8px;
+    overflow: hidden;
+    margin-bottom: 8px;
+  }
+  .code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 16px;
+    border-bottom: 1px solid rgba(255,255,255,0.05);
+    background: rgba(255,255,255,0.02);
+  }
+  .code-lang {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .copy-btn {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    transition: all 0.15s;
+  }
+  .copy-btn:hover { color: var(--text); border-color: rgba(255,255,255,0.2); }
+  pre {
+    padding: 18px 20px;
+    overflow-x: auto;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+  .kw { color: #ff7b72; }
+  .str { color: #a5d6ff; }
+  .num { color: #79c0ff; }
+  .key { color: #e2c08d; }
+  .cm { color: #6e7681; font-style: italic; }
+  .bool { color: #56d364; }
+  .url-c { color: var(--accent); }
+  .method-c { color: var(--post); }
+
+  /* PARAMS TABLE */
+  .params-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+  }
+  .params-table th {
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.8px;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+  }
+  .params-table td { padding: 10px 14px; border-bottom: 1px solid rgba(30,35,48,0.5); }
+  .params-table tr:last-child td { border-bottom: none; }
+  .param-name { font-family: 'JetBrains Mono', monospace; color: var(--accent); }
+  .param-type { font-family: 'JetBrains Mono', monospace; color: var(--accent2); font-size: 12px; }
+  .required-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    background: rgba(239,68,68,0.1);
+    color: var(--delete);
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+  .optional-badge {
+    display: inline-block;
+    padding: 1px 6px;
+    background: rgba(107,114,128,0.15);
+    color: var(--muted2);
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  /* RESPONSE SECTION */
+  .response-status {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .status-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-weight: 700;
+    font-size: 13px;
+    padding: 3px 10px;
+    border-radius: 5px;
+  }
+  .s200 { background: rgba(0,229,160,0.12); color: var(--get); }
+  .s201 { background: rgba(59,130,246,0.12); color: var(--post); }
+  .s400 { background: rgba(245,158,11,0.12); color: var(--put); }
+  .s404 { background: rgba(239,68,68,0.12); color: var(--delete); }
+  .status-text { font-size: 13px; color: var(--muted2); }
+
+  /* DIVIDER */
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 40px 0;
+  }
+
+  /* RELATION DIAGRAM */
+  .relation-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-top: 24px;
+    overflow-x: auto;
+  }
+  .rel-diagram {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .rel-table {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    overflow: hidden;
+    min-width: 180px;
+  }
+  .rel-table-header {
+    padding: 10px 16px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border);
+  }
+  .rh-green { background: rgba(0,229,160,0.1); color: var(--get); }
+  .rh-blue { background: rgba(59,130,246,0.1); color: var(--post); }
+  .rh-amber { background: rgba(245,158,11,0.1); color: var(--put); }
+  .rel-field {
+    padding: 7px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
+    color: var(--muted2);
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    border-bottom: 1px solid rgba(30,35,48,0.5);
+  }
+  .rel-field:last-child { border-bottom: none; }
+  .rel-field .fk-indicator { color: var(--accent2); font-size: 11px; }
+  .rel-arrow {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    color: var(--muted);
+    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+  }
+  .arrow-line {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--accent2);
+    font-size: 20px;
+  }
+  .rel-label {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  /* QUICK REFERENCE */
+  .quick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .quick-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 16px 18px;
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+  .quick-method {
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+  .quick-title { font-weight: 600; font-size: 14px; margin-bottom: 3px; }
+  .quick-desc { font-size: 12.5px; color: var(--muted2); }
+
+  /* FOOTER NAV */
+  .footer-nav {
+    border-top: 1px solid var(--border);
+    padding: 32px 64px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    max-width: 1100px;
+  }
+  .footer-nav a {
+    color: var(--muted2);
+    text-decoration: none;
+    font-size: 13px;
+    transition: color 0.15s;
+  }
+  .footer-nav a:hover { color: var(--accent); }
+  .footer-copy {
+    font-size: 12px;
+    color: var(--muted);
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* top bar */
+  .topbar {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .topbar-logo {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 16px;
+    color: var(--accent);
+  }
+  .topbar-logo span { color: var(--text); }
+  .version-badge {
+    background: rgba(139,92,246,0.1);
+    border: 1px solid rgba(139,92,246,0.25);
+    color: var(--accent5);
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 600;
+    font-family: 'JetBrains Mono', monospace;
+  }
+
+  /* MOBILE */
+  @media (max-width: 900px) {
+    .sidebar { display: none; }
+    .hero { padding: 48px 28px; }
+    .content { padding: 0 28px 60px; }
+    .overview-grid { grid-template-columns: 1fr; }
+    .quick-grid { grid-template-columns: 1fr; }
+    .footer-nav { padding: 24px 28px; }
+    .hero h1 { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-mark">Edu<span>API</span></div>
+      <div class="logo-sub">REST API Reference v1.0</div>
+    </div>
+    <nav>
+      <div class="sidebar-section">
+        <div class="sidebar-label">Pendahuluan</div>
+        <a href="#overview" class="active"><span class="method-dot dot-info"></span> Overview</a>
+        <a href="#relasi"><span class="method-dot dot-info"></span> Relasi Tabel</a>
+        <a href="#quick-ref"><span class="method-dot dot-info"></span> Quick Reference</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">🎓 Students</div>
+        <a href="#get-students"><span class="method-dot dot-get"></span> GET /students</a>
+        <a href="#get-student-id"><span class="method-dot dot-get"></span> GET /students/:id</a>
+        <a href="#post-students"><span class="method-dot dot-post"></span> POST /students</a>
+        <a href="#put-students"><span class="method-dot dot-put"></span> PUT /students/:id</a>
+        <a href="#delete-students"><span class="method-dot dot-delete"></span> DELETE /students/:id</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">📚 Courses</div>
+        <a href="#get-courses"><span class="method-dot dot-get"></span> GET /courses</a>
+        <a href="#get-course-id"><span class="method-dot dot-get"></span> GET /courses/:id</a>
+        <a href="#post-courses"><span class="method-dot dot-post"></span> POST /courses</a>
+        <a href="#put-courses"><span class="method-dot dot-put"></span> PUT /courses/:id</a>
+        <a href="#delete-courses"><span class="method-dot dot-delete"></span> DELETE /courses/:id</a>
+      </div>
+      <div class="sidebar-section">
+        <div class="sidebar-label">📋 Enrollments</div>
+        <a href="#get-enrollments"><span class="method-dot dot-get"></span> GET /enrollments</a>
+        <a href="#get-enrollment-id"><span class="method-dot dot-get"></span> GET /enrollments/:id</a>
+        <a href="#post-enrollments"><span class="method-dot dot-post"></span> POST /enrollments</a>
+        <a href="#put-enrollments"><span class="method-dot dot-put"></span> PUT /enrollments/:id</a>
+        <a href="#delete-enrollments"><span class="method-dot dot-delete"></span> DELETE /enrollments/:id</a>
+      </div>
+    </nav>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+    <div class="topbar">
+      <div class="topbar-logo">EduAPI</div>
+      <div class="version-badge"></div>
+    </div>
+
+    <!-- HERO -->
+    <section class="hero" id="overview">
+      <div class="hero-badge">📖 REST API Documentation</div>
+      <h1>EduAPI<br><span class="accent">Dokumentasi Lengkap</span></h1>
+      <p>API manajemen sistem pendidikan dengan 3 tabel berelasi: <strong>Students</strong>, <strong>Courses</strong>, dan <strong>Enrollments</strong>. Mendukung operasi GET, POST, PUT, dan DELETE secara penuh.</p>
+      <div class="base-url-box">
+        <div class="base-url-label">BASE URL</div>
+        <div class="base-url-text">https://api.eduapi.io/v1</div>
+      </div>
+    </section>
+
+    <div class="content">
+
+      <!-- OVERVIEW -->
+      <section class="section" id="overview-detail">
+        <div class="section-header">
+          <div class="section-icon icon-overview">🗂️</div>
+          <h2>Tentang EduAPI</h2>
+        </div>
+        <p class="section-desc">
+          EduAPI adalah REST API untuk sistem manajemen pendidikan. Terdiri dari 3 tabel utama yang saling berelasi melalui <strong>Primary Key</strong> dan <strong>Foreign Key</strong>. Semua response dalam format <code style="font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:13px;">JSON</code> dengan HTTP status code standar.
+        </p>
+        <div class="overview-grid">
+          <div class="overview-card card-students">
+            <div class="overview-card-icon">🎓</div>
+            <h3>Students</h3>
+            <p>Data mahasiswa/siswa yang terdaftar di sistem. Tabel utama dengan 10 record data.</p>
+            <div class="overview-card-meta">
+              <span class="tag" style="background:rgba(0,229,160,0.1);color:var(--get)">/students</span>
+              <span class="tag" style="background:rgba(245,158,11,0.1);color:var(--put)">PK: student_id</span>
+            </div>
+          </div>
+          <div class="overview-card card-courses">
+            <div class="overview-card-icon">📚</div>
+            <h3>Courses</h3>
+            <p>Data mata kuliah/pelajaran yang tersedia untuk diambil oleh mahasiswa.</p>
+            <div class="overview-card-meta">
+              <span class="tag" style="background:rgba(59,130,246,0.1);color:var(--post)">/courses</span>
+              <span class="tag" style="background:rgba(245,158,11,0.1);color:var(--put)">PK: course_id</span>
+            </div>
+          </div>
+          <div class="overview-card card-enrollments">
+            <div class="overview-card-icon">📋</div>
+            <h3>Enrollments</h3>
+            <p>Data pendaftaran mahasiswa ke mata kuliah. Tabel relasi penghubung Students &amp; Courses.</p>
+            <div class="overview-card-meta">
+              <span class="tag" style="background:rgba(245,158,11,0.1);color:var(--put)">/enrollments</span>
+              <span class="tag" style="background:rgba(59,130,246,0.1);color:var(--post)">FK: student_id, course_id</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RELASI TABEL -->
+      <section class="section" id="relasi">
+        <div class="section-header">
+          <div class="section-icon icon-overview">🔗</div>
+          <h2>Relasi Antar Tabel</h2>
+        </div>
+        <p class="section-desc">
+          Ketiga tabel terhubung melalui relasi <strong>Many-to-Many</strong> yang dimediasi oleh tabel <strong>Enrollments</strong>. Satu mahasiswa bisa mengambil banyak mata kuliah, dan satu mata kuliah bisa diambil oleh banyak mahasiswa.
+        </p>
+        <div class="relation-box" id="relasi">
+          <div class="rel-diagram">
+            <!-- Students Table -->
+            <div class="rel-table">
+              <div class="rel-table-header rh-green">🎓 students</div>
+              <div class="rel-field"><span style="color:var(--accent3)">student_id</span><span class="col-pk">PK</span></div>
+              <div class="rel-field"><span>full_name</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>email</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>phone</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>major</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>semester</span><span style="color:var(--muted);font-size:11px">INT</span></div>
+              <div class="rel-field"><span>gpa</span><span style="color:var(--muted);font-size:11px">DECIMAL</span></div>
+              <div class="rel-field"><span>status</span><span style="color:var(--muted);font-size:11px">ENUM</span></div>
+              <div class="rel-field"><span>birth_date</span><span style="color:var(--muted);font-size:11px">DATE</span></div>
+              <div class="rel-field"><span>created_at</span><span style="color:var(--muted);font-size:11px">DATETIME</span></div>
+            </div>
+            <!-- Arrow 1 -->
+            <div class="rel-arrow">
+              <div class="arrow-line">⟶</div>
+              <div class="rel-label">1 : N</div>
+            </div>
+            <!-- Enrollments Table -->
+            <div class="rel-table">
+              <div class="rel-table-header rh-amber">📋 enrollments</div>
+              <div class="rel-field"><span style="color:var(--accent3)">enrollment_id</span><span class="col-pk">PK</span></div>
+              <div class="rel-field"><span>student_id</span><span class="col-fk">FK</span></div>
+              <div class="rel-field"><span>course_id</span><span class="col-fk">FK</span></div>
+              <div class="rel-field"><span>enroll_date</span><span style="color:var(--muted);font-size:11px">DATE</span></div>
+              <div class="rel-field"><span>grade</span><span style="color:var(--muted);font-size:11px">CHAR</span></div>
+              <div class="rel-field"><span>score</span><span style="color:var(--muted);font-size:11px">DECIMAL</span></div>
+              <div class="rel-field"><span>attendance</span><span style="color:var(--muted);font-size:11px">INT</span></div>
+              <div class="rel-field"><span>status</span><span style="color:var(--muted);font-size:11px">ENUM</span></div>
+              <div class="rel-field"><span>notes</span><span style="color:var(--muted);font-size:11px">TEXT</span></div>
+              <div class="rel-field"><span>updated_at</span><span style="color:var(--muted);font-size:11px">DATETIME</span></div>
+            </div>
+            <!-- Arrow 2 -->
+            <div class="rel-arrow">
+              <div class="arrow-line">⟵</div>
+              <div class="rel-label">N : 1</div>
+            </div>
+            <!-- Courses Table -->
+            <div class="rel-table">
+              <div class="rel-table-header rh-blue">📚 courses</div>
+              <div class="rel-field"><span style="color:var(--accent3)">course_id</span><span class="col-pk">PK</span></div>
+              <div class="rel-field"><span>course_code</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>course_name</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>credits</span><span style="color:var(--muted);font-size:11px">INT</span></div>
+              <div class="rel-field"><span>lecturer</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>department</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>schedule</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>capacity</span><span style="color:var(--muted);font-size:11px">INT</span></div>
+              <div class="rel-field"><span>semester</span><span style="color:var(--muted);font-size:11px">VARCHAR</span></div>
+              <div class="rel-field"><span>is_active</span><span style="color:var(--muted);font-size:11px">BOOL</span></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- QUICK REFERENCE -->
+      <section class="section" id="quick-ref">
+        <div class="section-header">
+          <div class="section-icon icon-overview">⚡</div>
+          <h2>Quick Reference</h2>
+        </div>
+        <p class="section-desc">Ringkasan semua endpoint yang tersedia untuk ketiga tabel.</p>
+        <div class="quick-grid">
+          <div class="quick-card">
+            <div class="quick-method"><span class="method-badge badge-get">GET</span></div>
+            <div>
+              <div class="quick-title">Ambil Data</div>
+              <div class="quick-desc">GET /students · /students/:id<br>GET /courses · /courses/:id<br>GET /enrollments · /enrollments/:id</div>
+            </div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-method"><span class="method-badge badge-post">POST</span></div>
+            <div>
+              <div class="quick-title">Tambah Data</div>
+              <div class="quick-desc">POST /students<br>POST /courses<br>POST /enrollments</div>
+            </div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-method"><span class="method-badge badge-put">PUT</span></div>
+            <div>
+              <div class="quick-title">Update Data</div>
+              <div class="quick-desc">PUT /students/:id<br>PUT /courses/:id<br>PUT /enrollments/:id</div>
+            </div>
+          </div>
+          <div class="quick-card">
+            <div class="quick-method"><span class="method-badge badge-delete">DELETE</span></div>
+            <div>
+              <div class="quick-title">Hapus Data</div>
+              <div class="quick-desc">DELETE /students/:id<br>DELETE /courses/:id<br>DELETE /enrollments/:id</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- =================== STUDENTS =================== -->
+      <section class="section" id="students">
+        <div class="section-header">
+          <div class="section-icon icon-students">🎓</div>
+          <h2>Students</h2>
+        </div>
+        <p class="section-desc">
+          Tabel <strong>students</strong> menyimpan data seluruh mahasiswa yang terdaftar dalam sistem. <code style="font-family:'JetBrains Mono',monospace;color:var(--accent3);font-size:13px">student_id</code> adalah Primary Key yang direferensikan oleh tabel <strong>enrollments</strong>.
+        </p>
+
+        <!-- Schema -->
+        <table class="schema-table">
+          <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th><th>Constraint</th></tr></thead>
+          <tbody>
+            <tr><td class="col-name">student_id</td><td class="col-type">INT</td><td class="col-desc">ID unik mahasiswa (auto increment)</td><td><span class="col-pk">PK</span></td></tr>
+            <tr><td class="col-name">full_name</td><td class="col-type">VARCHAR(100)</td><td class="col-desc">Nama lengkap mahasiswa</td><td>NOT NULL</td></tr>
+            <tr><td class="col-name">email</td><td class="col-type">VARCHAR(100)</td><td class="col-desc">Email unik mahasiswa</td><td>UNIQUE</td></tr>
+            <tr><td class="col-name">phone</td><td class="col-type">VARCHAR(20)</td><td class="col-desc">Nomor telepon aktif</td><td></td></tr>
+            <tr><td class="col-name">major</td><td class="col-type">VARCHAR(80)</td><td class="col-desc">Jurusan / program studi</td><td>NOT NULL</td></tr>
+            <tr><td class="col-name">semester</td><td class="col-type">INT</td><td class="col-desc">Semester aktif (1–14)</td><td></td></tr>
+            <tr><td class="col-name">gpa</td><td class="col-type">DECIMAL(3,2)</td><td class="col-desc">Indeks Prestasi Kumulatif (0.00–4.00)</td><td></td></tr>
+            <tr><td class="col-name">status</td><td class="col-type">ENUM</td><td class="col-desc">active · inactive · graduated · dropped</td><td>DEFAULT 'active'</td></tr>
+            <tr><td class="col-name">birth_date</td><td class="col-type">DATE</td><td class="col-desc">Tanggal lahir (YYYY-MM-DD)</td><td></td></tr>
+            <tr><td class="col-name">created_at</td><td class="col-type">DATETIME</td><td class="col-desc">Waktu data dibuat (auto)</td><td>DEFAULT NOW()</td></tr>
+          </tbody>
+        </table>
+
+        <br>
+        <div class="endpoints-list">
+
+          <!-- GET ALL STUDENTS -->
+          <div class="endpoint-card open" id="get-students">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-get">GET</span>
+              <span class="endpoint-path">/students</span>
+              <span class="endpoint-title">Ambil semua data mahasiswa</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+                <div class="tab" onclick="switchTab(this,'js')">JavaScript</div>
+              </div>
+              <div class="tab-content active" data-tab="resp">
+                <div class="response-status">
+                  <span class="status-code s200">200 OK</span>
+                  <span class="status-text">Berhasil mengambil daftar mahasiswa</span>
+                </div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"total"</span>: <span class="num">10</span>,
+  <span class="key">"data"</span>: [
+    {
+      <span class="key">"student_id"</span>: <span class="num">1</span>,
+      <span class="key">"full_name"</span>: <span class="str">"Andi Pratama"</span>,
+      <span class="key">"email"</span>: <span class="str">"user@domain.com"</span>,
+      <span class="key">"phone"</span>: <span class="str">"081234567890"</span>,
+      <span class="key">"major"</span>: <span class="str">"Teknik Informatika"</span>,
+      <span class="key">"semester"</span>: <span class="num">5</span>,
+      <span class="key">"gpa"</span>: <span class="num">3.75</span>,
+      <span class="key">"status"</span>: <span class="str">"active"</span>,
+      <span class="key">"birth_date"</span>: <span class="str">"2002-04-15"</span>,
+      <span class="key">"created_at"</span>: <span class="str">"2023-08-01T08:00:00Z"</span>
+    },
+    {
+      <span class="key">"student_id"</span>: <span class="num">2</span>,
+      <span class="key">"full_name"</span>: <span class="str">"Budi Santoso"</span>,
+      <span class="key">"email"</span>: <span class="str">"user@domain.com"</span>,
+      <span class="key">"phone"</span>: <span class="str">"082345678901"</span>,
+      <span class="key">"major"</span>: <span class="str">"Sistem Informasi"</span>,
+      <span class="key">"semester"</span>: <span class="num">3</span>,
+      <span class="key">"gpa"</span>: <span class="num">3.20</span>,
+      <span class="key">"status"</span>: <span class="str">"active"</span>,
+      <span class="key">"birth_date"</span>: <span class="str">"2003-07-22"</span>,
+      <span class="key">"created_at"</span>: <span class="str">"2024-02-10T09:15:00Z"</span>
+    },
+    <span class="cm">// ... 8 data lainnya</span>
+    {
+      <span class="key">"student_id"</span>: <span class="num">10</span>,
+      <span class="key">"full_name"</span>: <span class="str">"Joko Widodo"</span>,
+      <span class="key">"email"</span>: <span class="str">"user@domain.com"</span>,
+      <span class="key">"phone"</span>: <span class="str">"089012345678"</span>,
+      <span class="key">"major"</span>: <span class="str">"Manajemen Informatika"</span>,
+      <span class="key">"semester"</span>: <span class="num">7</span>,
+      <span class="key">"gpa"</span>: <span class="num">3.90</span>,
+      <span class="key">"status"</span>: <span class="str">"active"</span>,
+      <span class="key">"birth_date"</span>: <span class="str">"2001-11-30"</span>,
+      <span class="key">"created_at"</span>: <span class="str">"2022-08-01T07:00:00Z"</span>
+    }
+  ]
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">GET</span> <span class="url-c">https://api.eduapi.io/v1/students</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="str">"Accept: application/json"</span></pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="js">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JavaScript (fetch)</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">const</span> response = <span class="kw">await</span> fetch(<span class="str">'https://api.eduapi.io/v1/students'</span>, {
+  method: <span class="str">'GET'</span>,
+  headers: {
+    <span class="str">'Authorization'</span>: <span class="str">'Bearer YOUR_API_KEY'</span>,
+    <span class="str">'Accept'</span>: <span class="str">'application/json'</span>
+  }
+});
+
+<span class="kw">const</span> data = <span class="kw">await</span> response.json();
+console.log(data.data); <span class="cm">// array of students</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET STUDENT BY ID -->
+          <div class="endpoint-card" id="get-student-id">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-get">GET</span>
+              <span class="endpoint-path">/students/<span class="param">:id</span></span>
+              <span class="endpoint-title">Ambil mahasiswa berdasarkan ID</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'param')">Parameter</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span><span class="status-text">Data mahasiswa ditemukan</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"student_id"</span>: <span class="num">3</span>,
+    <span class="key">"full_name"</span>: <span class="str">"Citra Dewi"</span>,
+    <span class="key">"email"</span>: <span class="str">"user@domain.com"</span>,
+    <span class="key">"phone"</span>: <span class="str">"083456789012"</span>,
+    <span class="key">"major"</span>: <span class="str">"Teknik Elektro"</span>,
+    <span class="key">"semester"</span>: <span class="num">4</span>,
+    <span class="key">"gpa"</span>: <span class="num">3.55</span>,
+    <span class="key">"status"</span>: <span class="str">"active"</span>,
+    <span class="key">"birth_date"</span>: <span class="str">"2002-09-10"</span>,
+    <span class="key">"created_at"</span>: <span class="str">"2023-02-15T10:30:00Z"</span>
+  }
+}
+<span class="cm">// 404 Not Found jika ID tidak ada:</span>
+{
+  <span class="key">"status"</span>: <span class="str">"error"</span>,
+  <span class="key">"message"</span>: <span class="str">"Student dengan ID 99 tidak ditemukan"</span>
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="param">
+                <table class="params-table">
+                  <thead><tr><th>Parameter</th><th>Tipe</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+                  <tbody>
+                    <tr><td class="param-name">id</td><td class="param-type">integer</td><td><span class="required-badge">Wajib</span></td><td style="color:var(--muted2)">ID mahasiswa (student_id) pada path URL</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">GET</span> <span class="url-c">https://api.eduapi.io/v1/students/3</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST STUDENTS -->
+          <div class="endpoint-card" id="post-students">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-post">POST</span>
+              <span class="endpoint-path">/students</span>
+              <span class="endpoint-title">Tambah mahasiswa baru</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'body')">Request Body</div>
+                <div class="tab" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="body">
+                <table class="params-table" style="margin-bottom:16px">
+                  <thead><tr><th>Field</th><th>Tipe</th><th>Status</th><th>Keterangan</th></tr></thead>
+                  <tbody>
+                    <tr><td class="param-name">full_name</td><td class="param-type">string</td><td><span class="required-badge">Wajib</span></td><td style="color:var(--muted2)">Nama lengkap mahasiswa</td></tr>
+                    <tr><td class="param-name">email</td><td class="param-type">string</td><td><span class="required-badge">Wajib</span></td><td style="color:var(--muted2)">Harus format email yang valid & unik</td></tr>
+                    <tr><td class="param-name">phone</td><td class="param-type">string</td><td><span class="optional-badge">Opsional</span></td><td style="color:var(--muted2)">Nomor telepon</td></tr>
+                    <tr><td class="param-name">major</td><td class="param-type">string</td><td><span class="required-badge">Wajib</span></td><td style="color:var(--muted2)">Program studi</td></tr>
+                    <tr><td class="param-name">semester</td><td class="param-type">integer</td><td><span class="optional-badge">Opsional</span></td><td style="color:var(--muted2)">Semester aktif, default: 1</td></tr>
+                    <tr><td class="param-name">gpa</td><td class="param-type">decimal</td><td><span class="optional-badge">Opsional</span></td><td style="color:var(--muted2)">IPK antara 0.00 – 4.00</td></tr>
+                    <tr><td class="param-name">birth_date</td><td class="param-type">date</td><td><span class="optional-badge">Opsional</span></td><td style="color:var(--muted2)">Format: YYYY-MM-DD</td></tr>
+                  </tbody>
+                </table>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">Request Body JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"full_name"</span>: <span class="str">"Dian Permatasari"</span>,
+  <span class="key">"email"</span>: <span class="str">"user@domain.com"</span>,
+  <span class="key">"phone"</span>: <span class="str">"085678901234"</span>,
+  <span class="key">"major"</span>: <span class="str">"Teknik Informatika"</span>,
+  <span class="key">"semester"</span>: <span class="num">1</span>,
+  <span class="key">"gpa"</span>: <span class="num">0.00</span>,
+  <span class="key">"birth_date"</span>: <span class="str">"2005-03-20"</span>
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="resp">
+                <div class="response-status"><span class="status-code s201">201 Created</span><span class="status-text">Mahasiswa baru berhasil ditambahkan</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"Mahasiswa berhasil ditambahkan"</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"student_id"</span>: <span class="num">11</span>,
+    <span class="key">"full_name"</span>: <span class="str">"Dian Permatasari"</span>,
+    <span class="key">"email"</span>: <span class="str">"user@domain.com"</span>,
+    <span class="key">"phone"</span>: <span class="str">"085678901234"</span>,
+    <span class="key">"major"</span>: <span class="str">"Teknik Informatika"</span>,
+    <span class="key">"semester"</span>: <span class="num">1</span>,
+    <span class="key">"gpa"</span>: <span class="num">0.00</span>,
+    <span class="key">"status"</span>: <span class="str">"active"</span>,
+    <span class="key">"birth_date"</span>: <span class="str">"2005-03-20"</span>,
+    <span class="key">"created_at"</span>: <span class="str">"2026-03-16T10:00:00Z"</span>
+  }
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">POST</span> <span class="url-c">https://api.eduapi.io/v1/students</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{
+    "full_name": "Dian Permatasari",
+    "email": "user@domain.com",
+    "major": "Teknik Informatika",
+    "semester": 1
+  }'</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PUT STUDENTS -->
+          <div class="endpoint-card" id="put-students">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-put">PUT</span>
+              <span class="endpoint-path">/students/<span class="param">:id</span></span>
+              <span class="endpoint-title">Update data mahasiswa</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'body')">Request Body</div>
+                <div class="tab" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="body">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">Request Body JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="cm">// PUT /students/3 - Update sebagian atau seluruh field</span>
+{
+  <span class="key">"semester"</span>: <span class="num">5</span>,
+  <span class="key">"gpa"</span>: <span class="num">3.80</span>,
+  <span class="key">"status"</span>: <span class="str">"active"</span>,
+  <span class="key">"phone"</span>: <span class="str">"083456789099"</span>
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span><span class="status-text">Data mahasiswa berhasil diperbarui</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"Data mahasiswa ID 3 berhasil diperbarui"</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"student_id"</span>: <span class="num">3</span>,
+    <span class="key">"full_name"</span>: <span class="str">"Citra Dewi"</span>,
+    <span class="key">"email"</span>: <span class="str">"user@domain.com"</span>,
+    <span class="key">"phone"</span>: <span class="str">"083456789099"</span>,
+    <span class="key">"major"</span>: <span class="str">"Teknik Elektro"</span>,
+    <span class="key">"semester"</span>: <span class="num">5</span>,
+    <span class="key">"gpa"</span>: <span class="num">3.80</span>,
+    <span class="key">"status"</span>: <span class="str">"active"</span>,
+    <span class="key">"birth_date"</span>: <span class="str">"2002-09-10"</span>,
+    <span class="key">"created_at"</span>: <span class="str">"2023-02-15T10:30:00Z"</span>
+  }
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">PUT</span> <span class="url-c">https://api.eduapi.io/v1/students/3</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"semester": 5, "gpa": 3.80}'</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DELETE STUDENTS -->
+          <div class="endpoint-card" id="delete-students">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-delete">DELETE</span>
+              <span class="endpoint-path">/students/<span class="param">:id</span></span>
+              <span class="endpoint-title">Hapus data mahasiswa</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span><span class="status-text">Mahasiswa berhasil dihapus</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"Mahasiswa ID 3 berhasil dihapus"</span>,
+  <span class="key">"deleted_id"</span>: <span class="num">3</span>
+}
+<span class="cm">// ⚠️ Catatan: Menghapus student akan otomatis menghapus
+// semua enrollment yang berelasi (CASCADE DELETE)</span></pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">DELETE</span> <span class="url-c">https://api.eduapi.io/v1/students/3</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end students endpoints -->
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- =================== COURSES =================== -->
+      <section class="section" id="courses">
+        <div class="section-header">
+          <div class="section-icon icon-courses">📚</div>
+          <h2>Courses</h2>
+        </div>
+        <p class="section-desc">
+          Tabel <strong>courses</strong> menyimpan data seluruh mata kuliah yang tersedia. <code style="font-family:'JetBrains Mono',monospace;color:var(--accent3);font-size:13px">course_id</code> adalah Primary Key yang direferensikan oleh tabel <strong>enrollments</strong>.
+        </p>
+
+        <table class="schema-table">
+          <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th><th>Constraint</th></tr></thead>
+          <tbody>
+            <tr><td class="col-name">course_id</td><td class="col-type">INT</td><td class="col-desc">ID unik mata kuliah (auto increment)</td><td><span class="col-pk">PK</span></td></tr>
+            <tr><td class="col-name">course_code</td><td class="col-type">VARCHAR(20)</td><td class="col-desc">Kode mata kuliah (misal: TI-101)</td><td>UNIQUE, NOT NULL</td></tr>
+            <tr><td class="col-name">course_name</td><td class="col-type">VARCHAR(120)</td><td class="col-desc">Nama lengkap mata kuliah</td><td>NOT NULL</td></tr>
+            <tr><td class="col-name">credits</td><td class="col-type">INT</td><td class="col-desc">Jumlah SKS (1–6)</td><td>NOT NULL</td></tr>
+            <tr><td class="col-name">lecturer</td><td class="col-type">VARCHAR(100)</td><td class="col-desc">Nama dosen pengampu</td><td></td></tr>
+            <tr><td class="col-name">department</td><td class="col-type">VARCHAR(80)</td><td class="col-desc">Departemen / fakultas</td><td></td></tr>
+            <tr><td class="col-name">schedule</td><td class="col-type">VARCHAR(80)</td><td class="col-desc">Jadwal kuliah (hari &amp; jam)</td><td></td></tr>
+            <tr><td class="col-name">capacity</td><td class="col-type">INT</td><td class="col-desc">Kapasitas maksimum mahasiswa</td><td>DEFAULT 40</td></tr>
+            <tr><td class="col-name">semester</td><td class="col-type">VARCHAR(20)</td><td class="col-desc">Semester berjalan (misal: Ganjil 2025)</td><td></td></tr>
+            <tr><td class="col-name">is_active</td><td class="col-type">BOOLEAN</td><td class="col-desc">Status keaktifan mata kuliah</td><td>DEFAULT true</td></tr>
+          </tbody>
+        </table>
+
+        <br>
+        <div class="endpoints-list">
+
+          <!-- GET ALL COURSES -->
+          <div class="endpoint-card" id="get-courses">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-get">GET</span>
+              <span class="endpoint-path">/courses</span>
+              <span class="endpoint-title">Ambil semua mata kuliah</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"total"</span>: <span class="num">10</span>,
+  <span class="key">"data"</span>: [
+    {
+      <span class="key">"course_id"</span>: <span class="num">1</span>,
+      <span class="key">"course_code"</span>: <span class="str">"TI-101"</span>,
+      <span class="key">"course_name"</span>: <span class="str">"Algoritma dan Pemrograman"</span>,
+      <span class="key">"credits"</span>: <span class="num">3</span>,
+      <span class="key">"lecturer"</span>: <span class="str">"Dr. Ahmad Fauzi, M.Kom"</span>,
+      <span class="key">"department"</span>: <span class="str">"Teknik Informatika"</span>,
+      <span class="key">"schedule"</span>: <span class="str">"Senin 08:00–10:30"</span>,
+      <span class="key">"capacity"</span>: <span class="num">40</span>,
+      <span class="key">"semester"</span>: <span class="str">"Ganjil 2025/2026"</span>,
+      <span class="key">"is_active"</span>: <span class="bool">true</span>
+    },
+    {
+      <span class="key">"course_id"</span>: <span class="num">2</span>,
+      <span class="key">"course_code"</span>: <span class="str">"TI-202"</span>,
+      <span class="key">"course_name"</span>: <span class="str">"Basis Data"</span>,
+      <span class="key">"credits"</span>: <span class="num">3</span>,
+      <span class="key">"lecturer"</span>: <span class="str">"Ir. Siti Rahayu, M.T"</span>,
+      <span class="key">"department"</span>: <span class="str">"Teknik Informatika"</span>,
+      <span class="key">"schedule"</span>: <span class="str">"Rabu 13:00–15:30"</span>,
+      <span class="key">"capacity"</span>: <span class="num">35</span>,
+      <span class="key">"semester"</span>: <span class="str">"Ganjil 2025/2026"</span>,
+      <span class="key">"is_active"</span>: <span class="bool">true</span>
+    },
+    <span class="cm">// ... 8 mata kuliah lainnya</span>
+  ]
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">GET</span> <span class="url-c">https://api.eduapi.io/v1/courses</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET COURSE BY ID -->
+          <div class="endpoint-card" id="get-course-id">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-get">GET</span>
+              <span class="endpoint-path">/courses/<span class="param">:id</span></span>
+              <span class="endpoint-title">Ambil mata kuliah berdasarkan ID</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"course_id"</span>: <span class="num">5</span>,
+    <span class="key">"course_code"</span>: <span class="str">"TI-305"</span>,
+    <span class="key">"course_name"</span>: <span class="str">"Pemrograman Web"</span>,
+    <span class="key">"credits"</span>: <span class="num">4</span>,
+    <span class="key">"lecturer"</span>: <span class="str">"Rizki Aditya, S.Kom, M.Cs"</span>,
+    <span class="key">"department"</span>: <span class="str">"Teknik Informatika"</span>,
+    <span class="key">"schedule"</span>: <span class="str">"Jumat 09:00–12:30"</span>,
+    <span class="key">"capacity"</span>: <span class="num">45</span>,
+    <span class="key">"semester"</span>: <span class="str">"Ganjil 2025/2026"</span>,
+    <span class="key">"is_active"</span>: <span class="bool">true</span>
+  }
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">GET</span> <span class="url-c">https://api.eduapi.io/v1/courses/5</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST COURSES -->
+          <div class="endpoint-card" id="post-courses">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-post">POST</span>
+              <span class="endpoint-path">/courses</span>
+              <span class="endpoint-title">Tambah mata kuliah baru</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'body')">Request Body</div>
+                <div class="tab" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="body">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">Request Body JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"course_code"</span>: <span class="str">"TI-401"</span>,
+  <span class="key">"course_name"</span>: <span class="str">"Kecerdasan Buatan"</span>,
+  <span class="key">"credits"</span>: <span class="num">3</span>,
+  <span class="key">"lecturer"</span>: <span class="str">"Prof. Dr. Hendra Wijaya"</span>,
+  <span class="key">"department"</span>: <span class="str">"Teknik Informatika"</span>,
+  <span class="key">"schedule"</span>: <span class="str">"Selasa 13:00–15:30"</span>,
+  <span class="key">"capacity"</span>: <span class="num">30</span>,
+  <span class="key">"semester"</span>: <span class="str">"Genap 2025/2026"</span>
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="resp">
+                <div class="response-status"><span class="status-code s201">201 Created</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"Mata kuliah berhasil ditambahkan"</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"course_id"</span>: <span class="num">11</span>,
+    <span class="key">"course_code"</span>: <span class="str">"TI-401"</span>,
+    <span class="key">"course_name"</span>: <span class="str">"Kecerdasan Buatan"</span>,
+    <span class="key">"credits"</span>: <span class="num">3</span>,
+    <span class="key">"lecturer"</span>: <span class="str">"Prof. Dr. Hendra Wijaya"</span>,
+    <span class="key">"department"</span>: <span class="str">"Teknik Informatika"</span>,
+    <span class="key">"schedule"</span>: <span class="str">"Selasa 13:00–15:30"</span>,
+    <span class="key">"capacity"</span>: <span class="num">30</span>,
+    <span class="key">"semester"</span>: <span class="str">"Genap 2025/2026"</span>,
+    <span class="key">"is_active"</span>: <span class="bool">true</span>
+  }
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">POST</span> <span class="url-c">https://api.eduapi.io/v1/courses</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"course_code":"TI-401","course_name":"Kecerdasan Buatan","credits":3}'</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PUT COURSES -->
+          <div class="endpoint-card" id="put-courses">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-put">PUT</span>
+              <span class="endpoint-path">/courses/<span class="param">:id</span></span>
+              <span class="endpoint-title">Update data mata kuliah</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'body')">Request Body</div>
+                <div class="tab" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="body">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">Request Body JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="cm">// PUT /courses/5 - Update kapasitas dan jadwal</span>
+{
+  <span class="key">"capacity"</span>: <span class="num">50</span>,
+  <span class="key">"schedule"</span>: <span class="str">"Jumat 07:00–10:30"</span>,
+  <span class="key">"is_active"</span>: <span class="bool">true</span>
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"Mata kuliah ID 5 berhasil diperbarui"</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"course_id"</span>: <span class="num">5</span>,
+    <span class="key">"course_code"</span>: <span class="str">"TI-305"</span>,
+    <span class="key">"course_name"</span>: <span class="str">"Pemrograman Web"</span>,
+    <span class="key">"credits"</span>: <span class="num">4</span>,
+    <span class="key">"lecturer"</span>: <span class="str">"Rizki Aditya, S.Kom, M.Cs"</span>,
+    <span class="key">"department"</span>: <span class="str">"Teknik Informatika"</span>,
+    <span class="key">"schedule"</span>: <span class="str">"Jumat 07:00–10:30"</span>,
+    <span class="key">"capacity"</span>: <span class="num">50</span>,
+    <span class="key">"semester"</span>: <span class="str">"Ganjil 2025/2026"</span>,
+    <span class="key">"is_active"</span>: <span class="bool">true</span>
+  }
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">PUT</span> <span class="url-c">https://api.eduapi.io/v1/courses/5</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"capacity": 50, "schedule": "Jumat 07:00–10:30"}'</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DELETE COURSES -->
+          <div class="endpoint-card" id="delete-courses">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-delete">DELETE</span>
+              <span class="endpoint-path">/courses/<span class="param">:id</span></span>
+              <span class="endpoint-title">Hapus mata kuliah</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"Mata kuliah ID 5 berhasil dihapus"</span>,
+  <span class="key">"deleted_id"</span>: <span class="num">5</span>
+}
+<span class="cm">// ⚠️ Menghapus course akan otomatis menghapus
+// semua enrollment yang berelasi (CASCADE DELETE)</span></pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">DELETE</span> <span class="url-c">https://api.eduapi.io/v1/courses/5</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end courses endpoints -->
+      </section>
+
+      <div class="divider"></div>
+
+      <!-- =================== ENROLLMENTS =================== -->
+      <section class="section" id="enrollments">
+        <div class="section-header">
+          <div class="section-icon icon-enrollments">📋</div>
+          <h2>Enrollments</h2>
+        </div>
+        <p class="section-desc">
+          Tabel <strong>enrollments</strong> adalah tabel relasi penghubung antara <strong>students</strong> dan <strong>courses</strong>. Berisi <code style="font-family:'JetBrains Mono',monospace;color:var(--accent2);font-size:13px">student_id</code> dan <code style="font-family:'JetBrains Mono',monospace;color:var(--accent2);font-size:13px">course_id</code> sebagai Foreign Key. Satu record enrollment = satu mahasiswa mengambil satu mata kuliah.
+        </p>
+
+        <table class="schema-table">
+          <thead><tr><th>Kolom</th><th>Tipe</th><th>Keterangan</th><th>Constraint</th></tr></thead>
+          <tbody>
+            <tr><td class="col-name">enrollment_id</td><td class="col-type">INT</td><td class="col-desc">ID unik pendaftaran (auto increment)</td><td><span class="col-pk">PK</span></td></tr>
+            <tr><td class="col-name">student_id</td><td class="col-type">INT</td><td class="col-desc">Referensi ke tabel students</td><td><span class="col-fk">FK</span> → students</td></tr>
+            <tr><td class="col-name">course_id</td><td class="col-type">INT</td><td class="col-desc">Referensi ke tabel courses</td><td><span class="col-fk">FK</span> → courses</td></tr>
+            <tr><td class="col-name">enroll_date</td><td class="col-type">DATE</td><td class="col-desc">Tanggal pendaftaran mata kuliah</td><td>NOT NULL</td></tr>
+            <tr><td class="col-name">grade</td><td class="col-type">CHAR(2)</td><td class="col-desc">Nilai huruf: A, B+, B, C+, C, D, E</td><td></td></tr>
+            <tr><td class="col-name">score</td><td class="col-type">DECIMAL(5,2)</td><td class="col-desc">Nilai angka (0–100)</td><td></td></tr>
+            <tr><td class="col-name">attendance</td><td class="col-type">INT</td><td class="col-desc">Persentase kehadiran (0–100)</td><td></td></tr>
+            <tr><td class="col-name">status</td><td class="col-type">ENUM</td><td class="col-desc">enrolled · completed · dropped · failed</td><td>DEFAULT 'enrolled'</td></tr>
+            <tr><td class="col-name">notes</td><td class="col-type">TEXT</td><td class="col-desc">Catatan tambahan dari dosen / admin</td><td></td></tr>
+            <tr><td class="col-name">updated_at</td><td class="col-type">DATETIME</td><td class="col-desc">Waktu terakhir data diperbarui</td><td>ON UPDATE NOW()</td></tr>
+          </tbody>
+        </table>
+
+        <br>
+        <div class="endpoints-list">
+
+          <!-- GET ALL ENROLLMENTS -->
+          <div class="endpoint-card" id="get-enrollments">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-get">GET</span>
+              <span class="endpoint-path">/enrollments</span>
+              <span class="endpoint-title">Ambil semua data pendaftaran</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+                <div class="tab" onclick="switchTab(this,'js')">JavaScript</div>
+              </div>
+              <div class="tab-content active" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"total"</span>: <span class="num">10</span>,
+  <span class="key">"data"</span>: [
+    {
+      <span class="key">"enrollment_id"</span>: <span class="num">1</span>,
+      <span class="key">"student_id"</span>: <span class="num">1</span>,
+      <span class="key">"course_id"</span>: <span class="num">2</span>,
+      <span class="key">"student_name"</span>: <span class="str">"Andi Pratama"</span>,
+      <span class="key">"course_name"</span>: <span class="str">"Basis Data"</span>,
+      <span class="key">"enroll_date"</span>: <span class="str">"2025-09-01"</span>,
+      <span class="key">"grade"</span>: <span class="str">"A"</span>,
+      <span class="key">"score"</span>: <span class="num">92.50</span>,
+      <span class="key">"attendance"</span>: <span class="num">95</span>,
+      <span class="key">"status"</span>: <span class="str">"completed"</span>,
+      <span class="key">"notes"</span>: <span class="str">"Sangat aktif di kelas"</span>,
+      <span class="key">"updated_at"</span>: <span class="str">"2026-01-20T14:00:00Z"</span>
+    },
+    {
+      <span class="key">"enrollment_id"</span>: <span class="num">2</span>,
+      <span class="key">"student_id"</span>: <span class="num">2</span>,
+      <span class="key">"course_id"</span>: <span class="num">1</span>,
+      <span class="key">"student_name"</span>: <span class="str">"Budi Santoso"</span>,
+      <span class="key">"course_name"</span>: <span class="str">"Algoritma dan Pemrograman"</span>,
+      <span class="key">"enroll_date"</span>: <span class="str">"2025-09-01"</span>,
+      <span class="key">"grade"</span>: <span class="str">"B+"</span>,
+      <span class="key">"score"</span>: <span class="num">78.00</span>,
+      <span class="key">"attendance"</span>: <span class="num">88</span>,
+      <span class="key">"status"</span>: <span class="str">"completed"</span>,
+      <span class="key">"notes"</span>: <span class="str">""</span>,
+      <span class="key">"updated_at"</span>: <span class="str">"2026-01-20T14:00:00Z"</span>
+    },
+    <span class="cm">// ... 8 enrollment lainnya</span>
+  ]
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">GET</span> <span class="url-c">https://api.eduapi.io/v1/enrollments</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span>
+
+<span class="cm"># Filter by student:</span>
+<span class="kw">curl</span> -X <span class="method-c">GET</span> <span class="url-c">"https://api.eduapi.io/v1/enrollments?student_id=1"</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span>
+
+<span class="cm"># Filter by course:</span>
+<span class="kw">curl</span> -X <span class="method-c">GET</span> <span class="url-c">"https://api.eduapi.io/v1/enrollments?course_id=2"</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span></pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="js">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="cm">// Ambil semua enrollment mahasiswa ID 1</span>
+<span class="kw">const</span> res = <span class="kw">await</span> fetch(
+  <span class="str">'https://api.eduapi.io/v1/enrollments?student_id=1'</span>,
+  { headers: { <span class="str">'Authorization'</span>: <span class="str">'Bearer YOUR_API_KEY'</span> } }
+);
+<span class="kw">const</span> { data } = <span class="kw">await</span> res.json();
+console.log(<span class="str">`Total: <span class="kw">${data.length}</span> mata kuliah diambil`</span>);</pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET ENROLLMENT BY ID -->
+          <div class="endpoint-card" id="get-enrollment-id">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-get">GET</span>
+              <span class="endpoint-path">/enrollments/<span class="param">:id</span></span>
+              <span class="endpoint-title">Ambil enrollment berdasarkan ID</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"enrollment_id"</span>: <span class="num">7</span>,
+    <span class="key">"student_id"</span>: <span class="num">4</span>,
+    <span class="key">"course_id"</span>: <span class="num">6</span>,
+    <span class="key">"student_name"</span>: <span class="str">"Dewi Lestari"</span>,
+    <span class="key">"course_name"</span>: <span class="str">"Jaringan Komputer"</span>,
+    <span class="key">"enroll_date"</span>: <span class="str">"2025-09-01"</span>,
+    <span class="key">"grade"</span>: <span class="kw">null</span>,
+    <span class="key">"score"</span>: <span class="kw">null</span>,
+    <span class="key">"attendance"</span>: <span class="num">72</span>,
+    <span class="key">"status"</span>: <span class="str">"enrolled"</span>,
+    <span class="key">"notes"</span>: <span class="str">"Semester berjalan"</span>,
+    <span class="key">"updated_at"</span>: <span class="str">"2025-09-01T08:00:00Z"</span>
+  }
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">GET</span> <span class="url-c">https://api.eduapi.io/v1/enrollments/7</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST ENROLLMENTS -->
+          <div class="endpoint-card" id="post-enrollments">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-post">POST</span>
+              <span class="endpoint-path">/enrollments</span>
+              <span class="endpoint-title">Daftarkan mahasiswa ke mata kuliah</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'body')">Request Body</div>
+                <div class="tab" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="body">
+                <table class="params-table" style="margin-bottom:16px">
+                  <thead><tr><th>Field</th><th>Tipe</th><th>Status</th><th>Keterangan</th></tr></thead>
+                  <tbody>
+                    <tr><td class="param-name">student_id</td><td class="param-type">integer</td><td><span class="required-badge">Wajib</span></td><td style="color:var(--muted2)">ID mahasiswa yang mendaftar (FK → students)</td></tr>
+                    <tr><td class="param-name">course_id</td><td class="param-type">integer</td><td><span class="required-badge">Wajib</span></td><td style="color:var(--muted2)">ID mata kuliah yang diambil (FK → courses)</td></tr>
+                    <tr><td class="param-name">enroll_date</td><td class="param-type">date</td><td><span class="required-badge">Wajib</span></td><td style="color:var(--muted2)">Tanggal pendaftaran (YYYY-MM-DD)</td></tr>
+                    <tr><td class="param-name">notes</td><td class="param-type">string</td><td><span class="optional-badge">Opsional</span></td><td style="color:var(--muted2)">Catatan tambahan</td></tr>
+                  </tbody>
+                </table>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">Request Body JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"student_id"</span>: <span class="num">5</span>,
+  <span class="key">"course_id"</span>: <span class="num">3</span>,
+  <span class="key">"enroll_date"</span>: <span class="str">"2026-02-01"</span>,
+  <span class="key">"notes"</span>: <span class="str">"Mahasiswa pindahan dari kelas pagi"</span>
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="resp">
+                <div class="response-status"><span class="status-code s201">201 Created</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"Pendaftaran berhasil dibuat"</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"enrollment_id"</span>: <span class="num">11</span>,
+    <span class="key">"student_id"</span>: <span class="num">5</span>,
+    <span class="key">"course_id"</span>: <span class="num">3</span>,
+    <span class="key">"student_name"</span>: <span class="str">"Eko Prasetyo"</span>,
+    <span class="key">"course_name"</span>: <span class="str">"Pemrograman Berorientasi Objek"</span>,
+    <span class="key">"enroll_date"</span>: <span class="str">"2026-02-01"</span>,
+    <span class="key">"grade"</span>: <span class="kw">null</span>,
+    <span class="key">"score"</span>: <span class="kw">null</span>,
+    <span class="key">"attendance"</span>: <span class="num">0</span>,
+    <span class="key">"status"</span>: <span class="str">"enrolled"</span>,
+    <span class="key">"notes"</span>: <span class="str">"Mahasiswa pindahan dari kelas pagi"</span>,
+    <span class="key">"updated_at"</span>: <span class="str">"2026-02-01T09:00:00Z"</span>
+  }
+}
+<span class="cm">// Error jika student_id atau course_id tidak ditemukan:</span>
+{
+  <span class="key">"status"</span>: <span class="str">"error"</span>,
+  <span class="key">"message"</span>: <span class="str">"student_id 99 tidak ditemukan di tabel students"</span>
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">POST</span> <span class="url-c">https://api.eduapi.io/v1/enrollments</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{
+    "student_id": 5,
+    "course_id": 3,
+    "enroll_date": "2026-02-01"
+  }'</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PUT ENROLLMENTS -->
+          <div class="endpoint-card" id="put-enrollments">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-put">PUT</span>
+              <span class="endpoint-path">/enrollments/<span class="param">:id</span></span>
+              <span class="endpoint-title">Update nilai / status enrollment</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'body')">Request Body</div>
+                <div class="tab" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="body">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">Request Body JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="cm">// PUT /enrollments/11 - Input nilai akhir</span>
+{
+  <span class="key">"grade"</span>: <span class="str">"B+"</span>,
+  <span class="key">"score"</span>: <span class="num">82.50</span>,
+  <span class="key">"attendance"</span>: <span class="num">90</span>,
+  <span class="key">"status"</span>: <span class="str">"completed"</span>,
+  <span class="key">"notes"</span>: <span class="str">"Lulus dengan predikat memuaskan"</span>
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"Enrollment ID 11 berhasil diperbarui"</span>,
+  <span class="key">"data"</span>: {
+    <span class="key">"enrollment_id"</span>: <span class="num">11</span>,
+    <span class="key">"student_id"</span>: <span class="num">5</span>,
+    <span class="key">"course_id"</span>: <span class="num">3</span>,
+    <span class="key">"student_name"</span>: <span class="str">"Eko Prasetyo"</span>,
+    <span class="key">"course_name"</span>: <span class="str">"Pemrograman Berorientasi Objek"</span>,
+    <span class="key">"enroll_date"</span>: <span class="str">"2026-02-01"</span>,
+    <span class="key">"grade"</span>: <span class="str">"B+"</span>,
+    <span class="key">"score"</span>: <span class="num">82.50</span>,
+    <span class="key">"attendance"</span>: <span class="num">90</span>,
+    <span class="key">"status"</span>: <span class="str">"completed"</span>,
+    <span class="key">"notes"</span>: <span class="str">"Lulus dengan predikat memuaskan"</span>,
+    <span class="key">"updated_at"</span>: <span class="str">"2026-03-16T09:00:00Z"</span>
+  }
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">PUT</span> <span class="url-c">https://api.eduapi.io/v1/enrollments/11</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{
+    "grade": "B+",
+    "score": 82.50,
+    "attendance": 90,
+    "status": "completed"
+  }'</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- DELETE ENROLLMENTS -->
+          <div class="endpoint-card" id="delete-enrollments">
+            <div class="endpoint-header" onclick="toggleCard(this)">
+              <span class="method-badge badge-delete">DELETE</span>
+              <span class="endpoint-path">/enrollments/<span class="param">:id</span></span>
+              <span class="endpoint-title">Batalkan / hapus pendaftaran</span>
+              <span class="chevron">▶</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="tabs">
+                <div class="tab active" onclick="switchTab(this,'resp')">Response</div>
+                <div class="tab" onclick="switchTab(this,'curl')">cURL</div>
+              </div>
+              <div class="tab-content active" data-tab="resp">
+                <div class="response-status"><span class="status-code s200">200 OK</span></div>
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre>{
+  <span class="key">"status"</span>: <span class="str">"success"</span>,
+  <span class="key">"message"</span>: <span class="str">"Enrollment ID 11 berhasil dihapus"</span>,
+  <span class="key">"deleted_id"</span>: <span class="num">11</span>
+}
+<span class="cm">// 404 jika ID tidak ditemukan:</span>
+{
+  <span class="key">"status"</span>: <span class="str">"error"</span>,
+  <span class="key">"message"</span>: <span class="str">"Enrollment dengan ID 99 tidak ditemukan"</span>
+}</pre>
+                </div>
+              </div>
+              <div class="tab-content" data-tab="curl">
+                <div class="code-block">
+                  <div class="code-header"><span class="code-lang">cURL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+                  <pre><span class="kw">curl</span> -X <span class="method-c">DELETE</span> <span class="url-c">https://api.eduapi.io/v1/enrollments/11</span> \
+  -H <span class="str">"Authorization: Bearer YOUR_API_KEY"</span></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div><!-- end enrollments endpoints -->
+      </section>
+
+    </div><!-- end content -->
+
+    <footer class="footer-nav">
+      <div>
+        <a href="#overview">← Kembali ke Overview</a>
+      </div>
+      <div class="footer-copy">EduAPI v1.0.0 · REST API Documentation</div>
+    </footer>
+  </main>
+</div>
+
+<script>
+  // ── Toggle buka/tutup endpoint card ──
+  function toggleCard(header) {
+    const card = header.closest('.endpoint-card');
+    card.classList.toggle('open');
+  }
+
+  // ── Switch tab di dalam endpoint body ──
+  function switchTab(clickedTab, tabName) {
+    const body = clickedTab.closest('.endpoint-body');
+
+    // Nonaktifkan semua tab button
+    body.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+
+    // Sembunyikan semua tab-content
+    body.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+
+    // Aktifkan tab yang diklik
+    clickedTab.classList.add('active');
+
+    // Tampilkan konten yang sesuai
+    const target = body.querySelector(`.tab-content[data-tab="${tabName}"]`);
+    if (target) target.classList.add('active');
+  }
+
+  // ── Copy code ke clipboard ──
+  function copyCode(btn) {
+    const pre = btn.closest('.code-block').querySelector('pre');
+    const text = pre.innerText || pre.textContent;
+    navigator.clipboard.writeText(text).then(() => {
+      const orig = btn.textContent;
+      btn.textContent = 'Copied!';
+      btn.style.color = '#00e5a0';
+      setTimeout(() => {
+        btn.textContent = orig;
+        btn.style.color = '';
+      }, 1500);
+    }).catch(() => {
+      // fallback
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+      btn.textContent = 'Copied!';
+      setTimeout(() => { btn.textContent = 'Copy'; }, 1500);
+    });
+  }
+
+  // ── Highlight sidebar link aktif saat scroll ──
+  const sections = document.querySelectorAll('[id]');
+  const navLinks = document.querySelectorAll('.sidebar a');
+
+  function updateActiveNav() {
+    let current = '';
+    sections.forEach(sec => {
+      const top = sec.getBoundingClientRect().top;
+      if (top <= 120) current = sec.id;
+    });
+    navLinks.forEach(a => {
+      a.classList.remove('active');
+      if (a.getAttribute('href') === '#' + current) {
+        a.classList.add('active');
+      }
+    });
+  }
+
+  document.querySelector('.main') && document.querySelector('.main').addEventListener('scroll', updateActiveNav);
+  window.addEventListener('scroll', updateActiveNav);
+</script>
+
+</body>
+</html>
